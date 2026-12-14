@@ -1944,8 +1944,18 @@ installReportStyles();
 
 /* ===== PWA: Service Worker 登録 ===== */
 if ('serviceWorker' in navigator) {
+  /* 新しい版に入れ替わったら、タイトル画面にいるときだけ1回再読み込みして新しい版を表示する
+     （訓練中は中断させない。次に開いたときに新しい版になる） */
+  const hadController = !!navigator.serviceWorker.controller;
+  let swReloaded = false;
+  if (typeof navigator.serviceWorker.addEventListener === 'function') navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || swReloaded) return;
+    const title = document.getElementById('sc-title');
+    if (title && title.classList.contains('active')) { swReloaded = true; location.reload(); }
+  });
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('service-worker.js')
+    /* updateViaCache:'none'：service-worker.js 自体はブラウザのキャッシュを使わず毎回確認する */
+    navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' })
       .catch((e) => console.warn('SW登録に失敗:', e));
   });
 }

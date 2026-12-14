@@ -1,6 +1,6 @@
 /* トリアージ訓練 スマホ版 PWA Service Worker */
 /* アプリ更新時は CACHE_VERSION を上げること（古いキャッシュを自動削除します） */
-const CACHE_VERSION = 'triage-v8';
+const CACHE_VERSION = 'triage-v9';
 
 /* 記載訓練の音声（audio/start・audio/pat の mp3）は事前キャッシュせず、再生したものから保存する。
    アプリ更新で消えないよう別キャッシュにし、音声を作り直したときだけ版を変える。
@@ -28,7 +28,8 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_VERSION).then((cache) =>
       /* アイコン未配置でも失敗させないため個別に追加 */
-      Promise.allSettled(PRECACHE_URLS.map((url) => cache.add(url)))
+      /* cache:'reload' でブラウザのHTTPキャッシュを飛ばし、必ずサーバーの最新を保存する */
+      Promise.allSettled(PRECACHE_URLS.map((url) => cache.add(new Request(url, { cache: 'reload' }))))
     ).then(() => self.skipWaiting())
   );
 });
@@ -70,7 +71,28 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  /* 同一オリジン：キャッシュ優先＋裏で更新（stale-while-revalidate） */
+  /* 画面本体（index.html）：ネットワーク優先。つながれば常に最新版を表示し、キャッシュも更新する。
+     圏外や4秒以内に応答が無いときだけキャッシュを出す（オフラインでも起動できる）。
+     ※ キャッシュ優先だと、更新後の1回目は古い版が出てしまうため（Ver.1.2→2.0 で発生） */
+  if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_VERSION);
+      const cached = () => cache.match(req, { ignoreSearch: true }).then((hit) => hit || cache.match('./index.html'));
+      try {
+        const res = await Promise.race([
+          fetch(req, { cache: 'no-cache' }),
+          new Promise((_, ng) => setTimeout(() => ng(new Error('timeout')), 4000))
+        ]);
+        if (res && res.status === 200) cache.put(req, res.clone());
+        return res;
+      } catch (e) {
+        return (await cached()) || fetch(req);
+      }
+    })());
+    return;
+  }
+
+  /* その他の同一オリジン（アイコン・フォント等）：キャッシュ優先＋裏で更新（stale-while-revalidate） */
   event.respondWith(
     caches.match(req).then((cached) => {
       const network = fetch(req).then((res) => {
