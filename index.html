@@ -6,7 +6,7 @@
 <title>トリアージ訓練 スマホ版｜駿東伊豆消防本部Ver.</title>
 <!-- ===== PWA ===== -->
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1A237E">
+<meta name="theme-color" content="#0A1020">
 <meta name="description" content="START法・PAT法トリアージの想定訓練アプリ（駿東伊豆消防本部Ver.）">
 <!-- iOS（ホーム画面追加）対応 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -56,7 +56,39 @@ button{font-family:inherit;-webkit-user-select:none;user-select:none;}
 .stage-btn.sel{background:#1565C0;border-color:#42A5F5;}
 .sb-n{font-weight:bold;font-size:.92em;display:block;}
 .sb-name{font-size:.74em;opacity:.8;}
-.symp-note{font-size:.76em;line-height:1.5;background:rgba(255,255,255,.1);border-radius:9px;padding:7px 11px;margin-bottom:9px;opacity:.9;}
+/* 5ステージ：1行5列（狭い機種でも1行に収める） */
+.stage-row.s5{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;}
+.stage-row.s5 .stage-btn{max-width:none;padding:6px 2px;}
+.stage-row.s5 .sb-n{font-size:.8em;}
+.stage-row.s5 .sb-name{font-size:.7em;white-space:nowrap;display:block;}
+/* 記載訓練 */
+.mode-btn.wide{grid-column:1 / -1;}
+.kiroku-section{display:none;margin-bottom:9px;}
+.kiroku-section.show{display:block;}
+.stage-section.hide{display:none;}
+.kiroku-level-row{display:flex;gap:8px;justify-content:center;}
+.kiroku-level-btn{flex:1;max-width:110px;padding:6px 4px;border-radius:9px;border:2px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;font-size:.85em;cursor:pointer;text-align:center;}
+.kiroku-level-btn.sel{background:#00897B;border-color:#4DB6AC;}
+.kl-main{font-weight:bold;display:block;}
+.kl-sub{font-size:.76em;opacity:.85;}
+.kiroku-opt{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:6px;font-size:.8em;}
+.tog input:checked+.tog-tr.teal{background:#26A69A;}
+.vv-credit{font-size:.68em;opacity:.6;text-align:center;margin-top:3px;}
+.kiroku-progress{background:var(--card);border-radius:10px;padding:8px 12px;max-width:600px;width:100%;margin-bottom:6px;font-size:.84em;color:var(--ltxt);display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.kiroku-progress b{color:var(--hdr);font-size:1.1em;}
+.kiroku-credit{font-size:.7em;color:var(--ltxt);text-align:center;margin-top:4px;}
+.tag-bar.cols2{grid-template-columns:repeat(2,1fr);}
+.tag-prompt{grid-column:1 / -1;font-size:.8em;}
+.kb-btn{padding:6px 4px;border:none;border-radius:11px;font-size:1em;font-weight:bold;cursor:pointer;min-height:50px;color:#fff;}
+.kb-btn:active{transform:scale(.97);}
+.kb-replay{background:#00897B;}
+.kb-next{background:var(--hdr);}
+.kiroku-tbl{width:100%;border-collapse:collapse;font-size:.84em;margin-bottom:14px;background:var(--card);}
+.kiroku-tbl th,.kiroku-tbl td{padding:7px 6px;border:1px solid var(--border);text-align:center;}
+.kiroku-tbl th{background:#E8EAF6;color:var(--hdr);}
+.kiroku-tbl td.ok{color:var(--green);font-weight:bold;}
+.kiroku-tbl td.ng{color:var(--red);font-weight:bold;}
+.kiroku-note{font-size:.78em;color:var(--ltxt);text-align:center;margin-bottom:10px;line-height:1.5;}
 .action-row{display:flex;flex-direction:column;gap:7px;align-items:center;margin-bottom:7px;}
 .btn-go{width:100%;max-width:340px;padding:11px;border:none;border-radius:11px;background:#EF6C00;color:#fff;font-size:1.1em;font-weight:bold;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25);}
 .btn-go:active{transform:translateY(1px);}
@@ -77,15 +109,18 @@ button{font-family:inherit;-webkit-user-select:none;user-select:none;}
 
 /* ===== GAME ===== */
 #sc-game{background:var(--bg);}
-.g-hdr{display:flex;align-items:center;gap:8px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top));background:var(--hdr);color:#fff;flex-wrap:wrap;min-height:50px;position:sticky;top:0;z-index:10;}
+.g-hdr{display:grid;grid-template-columns:auto 27vw auto minmax(0,1fr);align-items:center;gap:6px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top));background:var(--hdr);color:#fff;min-height:50px;position:sticky;top:0;z-index:10;}
+/* ステージ名の列は画面幅に対する固定幅（27vw）。タイマー・スコアの文字数が変わってもステージ名は動かない */
+.g-right{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;column-gap:6px;row-gap:0;min-width:0;}
 .g-hbtn{padding:6px 11px;border-radius:7px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-size:1em;cursor:pointer;}
-.g-stage{font-size:.74em;opacity:.75;flex:1;min-width:60px;}
-.g-timer{font-size:1.6em;font-weight:bold;font-variant-numeric:tabular-nums;min-width:60px;text-align:center;}
+.g-stage{font-size:.74em;opacity:.75;line-height:1.3;min-width:0;}
+.g-stage>span{display:block;}
+.g-timer{font-size:1.6em;font-weight:bold;font-variant-numeric:tabular-nums;min-width:2.6em;text-align:center;white-space:nowrap;}
 .g-timer.danger{color:#FF5252;animation:blink .5s infinite alternate;}
 @keyframes blink{from{opacity:1}to{opacity:.45}}
-.g-score{font-size:.92em;font-weight:bold;color:#FFD54F;min-width:64px;text-align:right;}
-.g-combo{font-size:.74em;opacity:.8;}
-.g-prog{font-size:.74em;opacity:.65;}
+.g-score{font-size:.92em;font-weight:bold;color:#FFD54F;text-align:right;}
+.g-combo{font-size:.74em;opacity:.8;white-space:nowrap;}
+.g-prog{font-size:.74em;opacity:.65;white-space:nowrap;}
 .g-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:8px 10px 140px;overflow-y:auto;}
 .patient-card{background:var(--card);border-radius:13px;padding:11px 12px;max-width:600px;width:100%;box-shadow:0 2px 12px rgba(0,0,0,.09);margin-bottom:5px;}
 .pc-hdr{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;}
@@ -97,8 +132,6 @@ button{font-family:inherit;-webkit-user-select:none;user-select:none;}
 .fi{display:flex;flex-direction:column;padding:4px 8px;border-radius:8px;background:#F8F9FA;}
 .fi-lbl{font-size:.68em;font-weight:bold;color:#666;margin-bottom:2px;}
 .fi-val{font-size:.86em;font-weight:bold;color:var(--green);}
-.change-banner{background:linear-gradient(90deg,#E65100,#EF6C00);color:#fff;border-radius:9px;padding:6px 10px;margin-bottom:6px;font-size:.82em;line-height:1.45;}
-.change-banner strong{display:block;font-size:.9em;margin-bottom:1px;opacity:.85;letter-spacing:.06em;}
 .pat-findings{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:4px;}
 .pat-fi{display:flex;flex-direction:column;padding:3px 8px;border-radius:7px;background:#F1F3F4;}
 .pat-lbl{font-size:.66em;font-weight:bold;color:#555;margin-bottom:2px;}
@@ -106,6 +139,13 @@ button{font-family:inherit;-webkit-user-select:none;user-select:none;}
 .anat-box,.vuln-box{background:#F1F3F4;border-radius:7px;padding:4px 8px;margin-bottom:4px;font-size:.84em;font-weight:bold;color:var(--green);}
 .anat-lbl,.vuln-lbl{font-size:.66em;font-weight:bold;color:#555;margin-bottom:2px;}
 .practice-hint{font-size:.76em;color:var(--ltxt);text-align:center;}
+/* バイタルの数字と単位の間を少しあける（124 回/分） */
+.unit{margin-left:.3em;}
+/* 傷病者カードの文字：画面の高さに余裕がある端末ほど大きく（タグボタンまでスクロールなしで収まる範囲） */
+.g-body{font-size:var(--card-fs,1em);}
+@media(min-height:700px){#sc-game{--card-fs:1.07em;}}
+@media(min-height:760px){#sc-game{--card-fs:1.14em;}}
+@media(min-height:840px){#sc-game{--card-fs:1.2em;}}
 
 /* タグボタン：画面下部固定 */
 .tag-bar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:7px 8px calc(8px + env(safe-area-inset-bottom));background:rgba(240,242,245,.97);box-shadow:0 -2px 12px rgba(0,0,0,.15);display:grid;gap:6px;}
@@ -151,6 +191,8 @@ button{font-family:inherit;-webkit-user-select:none;user-select:none;}
 .tc-GREEN{background:var(--green);}
 .tc-BLACK{background:#424242;}
 
+/* 幅320px級の端末：モード説明（1行）がボタンからはみ出さないよう少し小さく */
+@media(max-width:340px){.mode-btn{padding-left:7px;padding-right:5px;}.mode-btn small{font-size:.74em;letter-spacing:-.02em;}}
 /* 背の低い端末向け：余白のみさらに圧縮（文字サイズは不変） */
 @media(max-height:660px){
 .title-head{margin-bottom:5px;}
@@ -160,7 +202,6 @@ button{font-family:inherit;-webkit-user-select:none;user-select:none;}
 .section-title{margin-bottom:4px;}
 .mode-btn{padding:6px 9px;}
 .stage-section{margin-bottom:6px;}
-.symp-note{margin-bottom:6px;padding:5px 10px;}
 .action-row{gap:5px;margin-bottom:5px;}
 .btn-go{padding:9px;}
 .btn-sub{padding:7px 6px;}
@@ -170,9 +211,158 @@ button{font-family:inherit;-webkit-user-select:none;user-select:none;}
 .tag-bar{padding:5px 8px calc(6px + env(safe-area-inset-bottom));gap:5px;}
 .tag-btn{min-height:44px;padding:4px 2px;}
 }
+
+/* ============================================================
+   デザイン：指令HUD（2026-12-14 採用。旧 themes/hud/theme.css を取り込み）
+   数字用フォント Orbitron は fonts/orbitron.woff2 を同梱（外部通信なし・SIL OFL 1.1）。
+   本文の Noto Sans JP は同梱せず、端末の日本語フォント（iPhone：ヒラギノ／Android：Noto Sans CJK）で表示
+   ============================================================ */
+@font-face{font-family:'Orbitron';src:url('fonts/orbitron.woff2') format('woff2');font-weight:400 900;font-style:normal;font-display:swap;}
+/*    背景 #0A1020＋薄い方眼／シアン計器（#5EEAD4・#22D3EE）／オレンジ強調（#F97316）
+   角を斜めに落としたパネル（clip-path）／数字 Orbitron・本文 Noto Sans JP
+   ============================================================ */
+:root{
+  --hud-bg:#0A1020;--hud-panel:rgba(15,23,42,.92);--hud-deep:#020617;--hud-line:#1E293B;--hud-line2:#334155;
+  --hud-cyan:#5EEAD4;--hud-cyan2:#22D3EE;--hud-cyan3:#67E8F9;--hud-orange:#F97316;--hud-txt:#E2E8F0;--hud-sub:#94A3B8;--hud-mute:#64748B;
+  --red:#DC2626;--yellow:#FACC15;--ytxt:#1C1917;--green:#16A34A;--black:#0B0F19;
+  --hdr:#22D3EE;--bg:#0A1020;--card:rgba(15,23,42,.92);--border:#1E293B;--txt:#E2E8F0;--ltxt:#94A3B8;
+  --cut:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);
+  --cut2:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);
+}
+body{font-family:'Noto Sans JP','Hiragino Kaku Gothic Pro','Meiryo',sans-serif;background:var(--hud-bg);color:var(--hud-txt);}
+.screen{background-color:var(--hud-bg)!important;background-image:linear-gradient(rgba(94,234,212,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(94,234,212,.06) 1px,transparent 1px)!important;background-size:26px 26px!important;}
+.num,.g-timer,.g-score,.g-prog,.stat-n,.sb-n,.pc-num,.kl-sub,.fi-val,.pat-val,.analysis-grid span{font-family:'Orbitron','Noto Sans JP',sans-serif;}
+
+/* ---- タイトル ---- */
+#sc-title{color:var(--hud-txt);}
+.title-head{text-align:left;}
+.title-head .hq{font-size:.7em;color:var(--hud-cyan);opacity:1;letter-spacing:.14em;}
+.title-head .hq::before{content:'MCI TRAINING / ';}
+.title-head h1{font-size:1.65em;font-weight:900;letter-spacing:.02em;}
+.title-head .sub{color:var(--hud-sub);opacity:1;}
+.sound-row{justify-content:flex-start;color:var(--hud-sub);}
+.tog-tr{background:#1E293B;border-radius:0;}
+.tog-tr::after{border-radius:0;background:var(--hud-sub);}
+.tog input:checked+.tog-tr,.tog input:checked+.tog-tr.teal{background:#0E7490;}
+.tog input:checked+.tog-tr::after{background:#ECFEFF;}
+.section-box{border:1px solid var(--hud-line);border-left:3px solid var(--hud-cyan2);border-radius:0;background:rgba(2,6,23,.6);clip-path:var(--cut);}
+.section-title{color:var(--hud-cyan);opacity:1;letter-spacing:.14em;}
+.badge{border-radius:0;font-family:'Orbitron',sans-serif;}
+.badge-start{background:transparent;border:1px solid var(--hud-orange);color:var(--hud-orange);}
+.badge-pat{background:transparent;border:1px solid var(--hud-cyan2);color:var(--hud-cyan2);}
+.mode-btn{border-radius:0;border:1px solid var(--hud-line2);background:var(--hud-panel);color:var(--hud-txt);clip-path:var(--cut);}
+.mode-btn small{color:var(--hud-sub);opacity:1!important;}
+.mode-btn.sel{background:rgba(234,88,12,.16);border-color:var(--hud-orange);color:#FFEDD5;}
+.mode-btn.sel small{color:#FDBA74;}
+.stage-label{color:var(--hud-mute);opacity:1;letter-spacing:.14em;}
+.stage-label::before{content:'';}
+.stage-section .stage-label{font-size:0;}
+.stage-section .stage-label::after{content:'— MISSION SELECT —';font-size:.68rem;}
+.stage-btn,.kiroku-level-btn{border-radius:0;border:1px solid var(--hud-line2);background:var(--hud-panel);color:#CBD5E1;}
+.stage-btn .sb-n,.kiroku-level-btn .kl-sub{color:var(--hud-mute);}
+.stage-btn.sel,.kiroku-level-btn.sel{background:rgba(14,116,144,.3);border-color:var(--hud-cyan2);color:#ECFEFF;}
+.stage-btn.sel .sb-n,.kiroku-level-btn.sel .kl-sub{color:var(--hud-cyan3);}
+.vv-credit{color:var(--hud-sub);}
+.btn-go{border-radius:0;background:var(--hud-orange);color:#1C0A00;font-weight:900;letter-spacing:.12em;box-shadow:none;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);}
+.btn-sub{border-radius:0;border:1px solid var(--hud-line2);background:var(--hud-panel);color:var(--hud-cyan);}
+.ver{color:var(--hud-mute);opacity:1;font-family:'Orbitron','Noto Sans JP',sans-serif;}
+
+/* ---- ルール確認 ---- */
+.rules-screen{color:var(--hud-txt);}
+.rules-inner h2{color:var(--hud-cyan);border-left-color:var(--hud-orange);}
+.flow-box{background:var(--hud-deep);border:1px solid var(--hud-line);border-radius:0;color:#CBD5E1;}
+.tag-tbl th,.tag-tbl td{border-color:var(--hud-line);}
+.tag-tbl th{background:#0F172A;color:var(--hud-cyan);}
+.rules-foot button{border-radius:0;background:#0E7490;clip-path:var(--cut);}
+
+/* ---- プレイ ---- */
+.g-hdr{background:rgba(2,6,23,.92);border-bottom:1px solid var(--hud-line);box-shadow:0 2px 0 rgba(34,211,238,.25);}
+.g-hbtn{border-radius:0;border:1px solid #7F1D1D;background:rgba(127,29,29,.3);color:#FCA5A5;min-width:40px;}
+.g-stage{color:var(--hud-sub);opacity:1;}
+.g-timer{color:var(--hud-cyan3);font-weight:800;letter-spacing:.04em;min-width:3.2em;}  /* Orbitron は数字の幅が揃わないので幅を固定 */
+.g-timer.danger{color:#FB7185;}
+.g-score{color:#FDE047;}
+.g-combo{color:var(--hud-orange);opacity:1;font-family:'Orbitron',sans-serif;}
+.g-prog{color:var(--hud-sub);opacity:1;}
+.patient-card{background:var(--hud-panel);border:1px solid #1E3A5F;border-left:3px solid var(--hud-orange);border-radius:0;box-shadow:none;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%);}
+.pc-num{color:var(--hud-cyan3);}
+.pc-name{color:var(--hud-txt);}
+.primary-tag{background:transparent;border:1px solid var(--hud-line2);border-radius:0;color:var(--hud-sub);}
+.pc-desc{color:#CBD5E1;border-bottom-color:var(--hud-line);}
+.fi,.pat-fi{background:var(--hud-deep);border:1px solid var(--hud-line);border-radius:0;}
+.fi-lbl,.pat-lbl,.anat-lbl,.vuln-lbl{color:var(--hud-mute);}
+.fi-val,.pat-val{color:#4ADE80;font-weight:700;}
+.pat-val{font-size:.95em;}
+.anat-box,.vuln-box{background:var(--hud-deep);border:1px solid var(--hud-line);border-left:3px solid #A78BFA;border-radius:0;color:var(--hud-txt);}
+.practice-hint{color:var(--hud-sub);}
+.tag-bar{background:rgba(2,6,23,.94);border-top:1px solid var(--hud-line);box-shadow:0 -2px 0 rgba(34,211,238,.2);}
+.tag-btn{border-radius:0;clip-path:var(--cut2);min-height:58px;}
+.tb-yellow{color:#1C1917;}
+.tb-black{background:#111827;border:1px solid #475569;}
+.tag-prompt{color:var(--hud-cyan);letter-spacing:.14em;font-size:.72em;}
+.kiroku-progress{background:var(--hud-panel);border:1px solid var(--hud-line);border-left:3px solid var(--hud-cyan2);border-radius:0;color:var(--hud-sub);}
+.kiroku-progress b{color:var(--hud-cyan3);font-family:'Orbitron',sans-serif;}
+.kiroku-credit{color:var(--hud-mute);}
+.kb-btn{border-radius:0;clip-path:var(--cut2);min-height:58px;}
+.kb-replay{background:#0E7490;}
+.kb-next{background:var(--hud-orange);color:#1C0A00;}
+.feedback-overlay{background:rgba(2,6,23,.72);}
+.feedback-box{background:#0F172A;border:1px solid var(--hud-cyan2);border-radius:0;color:var(--hud-txt);clip-path:var(--cut);box-shadow:0 0 24px rgba(34,211,238,.25);}
+.fb-ok{color:#4ADE80;}
+.fb-ng{color:#FB7185;}
+.fb-explain{background:var(--hud-deep);border:1px solid var(--hud-line);border-radius:0;color:#CBD5E1;}
+.fb-btn{border-radius:0;background:#0E7490;}
+
+/* ---- 結果 ---- */
+.result-inner h2{color:var(--hud-cyan);letter-spacing:.08em;}
+.report-meta{color:var(--hud-sub)!important;}
+.stat-card{background:var(--hud-panel);border:1px solid rgba(94,234,212,.35);border-radius:0;box-shadow:none;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);}
+.stat-n{color:var(--hud-cyan);}
+.stat-l{color:var(--hud-sub);}
+.analysis-box{background:var(--hud-panel)!important;border-color:var(--hud-line)!important;border-radius:0!important;}
+.analysis-title{color:var(--hud-cyan)!important;}
+.analysis-grid div{background:var(--hud-deep)!important;border-color:var(--hud-line)!important;border-radius:0!important;}
+.analysis-grid span{color:var(--hud-cyan)!important;}
+.analysis-table th,.analysis-table td,.kiroku-tbl th,.kiroku-tbl td{border-color:var(--hud-line)!important;}
+.analysis-table th,.kiroku-tbl th{background:#0F172A;color:var(--hud-cyan);}
+.kiroku-tbl{background:var(--hud-panel);}
+.kiroku-tbl td.ok{color:#4ADE80;}
+.kiroku-tbl td.ng{color:#FB7185;}
+.miss-title{color:var(--hud-cyan);}
+.miss-item{background:var(--hud-panel);border-radius:0;border-left-color:var(--hud-orange);}
+.miss-explain{color:var(--hud-sub);}
+.res-btns button,.btn-sub2{border-radius:0!important;}
+.btn-home{background:#0E7490;}
+.btn-retry{background:var(--hud-orange);color:#1C0A00;}
+.btn-sub2{background:#1E293B!important;color:var(--hud-cyan)!important;}
+.tag-chip{border-radius:0;}
+.tc-YELLOW{background:#CA8A04;}
+@media print{body,.screen{background:#fff!important;color:#111!important;}}
+
+/* 傷病者カードの文字の拡大段階（HUDは枠が太く縦に長いので、本体より控えめ。タグボタンまでスクロールなしで収まる範囲） */
+@media(min-height:700px){#sc-game{--card-fs:1em;}}
+@media(min-height:740px){#sc-game{--card-fs:1.07em;}}
+@media(min-height:780px){#sc-game{--card-fs:1.12em;}}
+@media(min-height:840px){#sc-game{--card-fs:1.2em;}}
+
+/* 背の低い端末（高さ700px未満）：文字の大きさは変えずに、PATのバイタル欄を「項目名｜値」の1行にし、余白とタグボタンの高さを詰めて、
+   タグボタンまでスクロールなしで収める */
+@media(max-height:699px){
+#sc-game .pat-fi{flex-direction:row;justify-content:space-between;align-items:baseline;gap:4px;padding:3px 7px;}
+#sc-game .pat-lbl{margin-bottom:0;white-space:nowrap;}
+#sc-game .pat-val{text-align:right;}
+#sc-game .pat-findings{gap:3px;margin-bottom:3px;}
+#sc-game .anat-box,#sc-game .vuln-box{padding:3px 7px;margin-bottom:3px;}
+#sc-game .patient-card{padding:8px 10px;}
+#sc-game .pc-hdr{margin-bottom:4px;}
+#sc-game .pc-desc{line-height:1.42;margin-bottom:5px;padding-bottom:4px;}
+.tag-prompt{display:none;}
+.tag-bar{padding-top:5px;gap:5px;}
+.tag-btn{min-height:46px;}
+}
 </style>
 </head>
-<body>
+<body class="theme-hud">
 
 <!-- ===== TITLE ===== -->
 <div id="sc-title" class="screen active">
@@ -192,10 +382,13 @@ button{font-family:inherit;-webkit-user-select:none;user-select:none;}
     <div class="section-title"><span class="badge badge-start">1次</span>START法</div>
     <div class="mode-grid">
       <button class="mode-btn sel" data-triage="start" data-mode="timeattack" onclick="selMode(this)">
-        <span class="mode-icon">⏱</span>タイムアタック<br><small style="opacity:.7;font-weight:normal">3分で何人判定できるか</small>
+        <span class="mode-icon">⏱</span>タイムアタック<br><small style="opacity:.7;font-weight:normal">1分で何人判定できるか</small>
       </button>
       <button class="mode-btn" data-triage="start" data-mode="practice" onclick="selMode(this)">
         <span class="mode-icon">📖</span>練習モード<br><small style="opacity:.7;font-weight:normal">判定後にフロー解説表示</small>
+      </button>
+      <button class="mode-btn wide" data-triage="start" data-mode="kiroku" onclick="selMode(this)">
+        <span class="mode-icon">🎧</span>記載訓練モード <small style="opacity:.7;font-weight:normal">読み上げを聞いて記入（15名）</small>
       </button>
     </div>
   </div>
@@ -205,10 +398,13 @@ button{font-family:inherit;-webkit-user-select:none;user-select:none;}
     <div class="section-title"><span class="badge badge-pat">2次</span>PAT法</div>
     <div class="mode-grid">
       <button class="mode-btn" data-triage="pat" data-mode="timeattack" onclick="selMode(this)">
-        <span class="mode-icon">⏱</span>タイムアタック<br><small style="opacity:.7;font-weight:normal">4分で何人判定できるか</small>
+        <span class="mode-icon">⏱</span>タイムアタック<br><small style="opacity:.7;font-weight:normal">2分で何人判定できるか</small>
       </button>
       <button class="mode-btn" data-triage="pat" data-mode="practice" onclick="selMode(this)">
         <span class="mode-icon">📖</span>練習モード<br><small style="opacity:.7;font-weight:normal">判定後にPAT解説表示</small>
+      </button>
+      <button class="mode-btn wide" data-triage="pat" data-mode="kiroku" onclick="selMode(this)">
+        <span class="mode-icon">🎧</span>記載訓練モード <small style="opacity:.7;font-weight:normal">読み上げを聞いて記入（15名）</small>
       </button>
     </div>
   </div>
@@ -216,13 +412,29 @@ button{font-family:inherit;-webkit-user-select:none;user-select:none;}
   <!-- ステージ選択 -->
   <div class="stage-section">
     <div class="stage-label">— STAGE 選択 —</div>
-    <div class="stage-row">
+    <div class="stage-row s5">
       <button class="stage-btn sel" data-si="0" onclick="selStage(this)"><span class="sb-n">Stage 1</span><span class="sb-name">雑踏事故</span></button>
       <button class="stage-btn" data-si="1" onclick="selStage(this)"><span class="sb-n">Stage 2</span><span class="sb-name">交通多重</span></button>
+      <button class="stage-btn" data-si="2" onclick="selStage(this)"><span class="sb-n">Stage 3</span><span class="sb-name">電車脱線</span></button>
+      <button class="stage-btn" data-si="3" onclick="selStage(this)"><span class="sb-n">Stage 4</span><span class="sb-name">建物倒壊</span></button>
+      <button class="stage-btn" data-si="4" onclick="selStage(this)"><span class="sb-n">Stage 5</span><span class="sb-name">化学災害</span></button>
     </div>
   </div>
 
-  <div class="symp-note">📊 タイムアタックの結果は訓練効果検証用に収集しています。結果画面の「結果送信」にご協力ください。</div>
+  <!-- 記載訓練：制限時間・読み上げ（記載訓練モード選択時のみ表示。ステージは使わない） -->
+  <div class="kiroku-section" id="kiroku-section">
+    <div class="stage-label">— 記載訓練 制限時間（1名あたり） —</div>
+    <div class="kiroku-level-row">
+      <button class="kiroku-level-btn sel" data-level="beginner" onclick="selKirokuLevel(this)"><span class="kl-main">初級</span><span class="kl-sub">50秒</span></button>
+      <button class="kiroku-level-btn" data-level="intermediate" onclick="selKirokuLevel(this)"><span class="kl-main">中級</span><span class="kl-sub">40秒</span></button>
+      <button class="kiroku-level-btn" data-level="advanced" onclick="selKirokuLevel(this)"><span class="kl-main">上級</span><span class="kl-sub">30秒</span></button>
+    </div>
+    <div class="kiroku-opt">
+      <label class="tog"><input type="checkbox" id="chk-voice" checked><span class="tog-tr teal"></span></label>
+      <span>読み上げ（音声）</span>
+    </div>
+    <div class="vv-credit">音声：VOICEVOX:四国めたん</div>
+  </div>
 
   <div class="action-row">
     <button class="btn-go" onclick="startGame()">▶ ゲーム開始</button>
@@ -231,7 +443,7 @@ button{font-family:inherit;-webkit-user-select:none;user-select:none;}
       <button class="btn-sub" onclick="showScreen('sc-rules-pat')">PAT法確認</button>
     </div>
   </div>
-  <div class="ver">スマホ版 Ver.1.2 ｜ 2026-06-23 ｜ 駿東伊豆消防本部</div>
+  <div class="ver">スマホ版 Ver.2.0 ｜ 2026-12-14 ｜ 駿東伊豆消防本部</div>
 </div>
 </div>
 
@@ -337,9 +549,11 @@ START 5: 指示に従えるか（従命反応）？
     <button class="g-hbtn" onclick="confirmQuit()">✕</button>
     <span class="g-stage" id="g-stage">-</span>
     <span class="g-timer" id="g-timer">--:--</span>
-    <span class="g-combo" id="g-combo"></span>
-    <span class="g-score" id="g-score"></span>
-    <span class="g-prog" id="g-prog"></span>
+    <div class="g-right">
+      <span class="g-combo" id="g-combo"></span>
+      <span class="g-score" id="g-score"></span>
+      <span class="g-prog" id="g-prog"></span>
+    </div>
   </div>
   <div class="g-body" id="g-body"></div>
   <div class="tag-bar" id="tag-bar" style="display:none;"></div>
@@ -360,7 +574,7 @@ const CFG = {
   SCORE_CORRECT:100, SCORE_SPEED_MAX:50, SCORE_SPEED_FACTOR:5,
   SCORE_UNDER:-150, SCORE_OVER:-30, SCORE_BLACKRED:-200,
   COMBO_STEP:5, COMBO_INC:0.1, COMBO_MAX:2.0,
-  TIME_ATTACK_SEC:180, TIME_ATTACK_PAT_SEC:240,
+  TIME_ATTACK_SEC:60, TIME_ATTACK_PAT_SEC:120,
 };
 const PAT_CFG = {
   GCS_LOW:8, RR_LOW:10, RR_HIGH:30,
@@ -569,8 +783,8 @@ const HX=[
   {t:'なし',r:false},{t:'なし',r:false},{t:'片頭痛',r:false},{t:'なし',r:false},
   {t:'気管支喘息',r:true},{t:'高血圧',r:false},{t:'なし',r:false},{t:'なし',r:false},
   {t:'なし',r:false},{t:'糖尿病',r:true},{t:'なし',r:false},{t:'なし',r:false},
-  {t:'なし',r:false},{t:'狭心症（心疾患）',r:true},{t:'なし',r:false},{t:'なし',r:false},
-  {t:'なし',r:false},{t:'高血圧',r:false},{t:'なし',r:false},{t:'心房細動・抗凝固薬内服',r:true},
+  {t:'なし',r:false},{t:'狭心症',r:true},{t:'なし',r:false},{t:'なし',r:false},
+  {t:'なし',r:false},{t:'なし',r:false},{t:'なし',r:false},{t:'心房細動・抗凝固薬内服',r:true},
   {t:'なし',r:false},{t:'なし',r:false},{t:'なし',r:false},{t:'骨粗鬆症',r:false},
   {t:'糖尿病',r:true},{t:'なし',r:false},{t:'高血圧',r:false},{t:'慢性腎不全・透析中',r:true},
   {t:'なし',r:false},{t:'認知症',r:false},{t:'なし',r:false},{t:'高血圧',r:false},
@@ -587,47 +801,47 @@ function N(){return {gcs:15,rr:16,pulse:80,sbp:124,dbp:82,spo2:98,temp:36.6,shoc
 function S(o,note){return Object.assign(N(),o,{changeNote:note});}
 
 const SECONDARY=[
-  S({pulse:86,sbp:118,dbp:74,spo2:99,temp:36.7},'膝の痛みのみ。全身状態安定'),                                                           // 0 緑→黄（妊婦20週）
-  S({rr:14,pulse:72,sbp:122,dbp:78,spo2:99,temp:36.4},'打撲のみ。バイタル良好'),                                                               // 1 緑→緑
-  S({pulse:84,sbp:128,temp:36.5},'頭痛は継続も全身状態は安定'),                                                                  // 2 緑→緑
-  S({pulse:78,sbp:114,dbp:70,spo2:99,temp:36.5},'擦過傷のみ。状態は良好'),                                                               // 3 緑→緑
-  S({rr:22,pulse:88,sbp:132,dbp:84,spo2:95,temp:36.8},'咳嗽継続。経過観察が必要'),                                                             // 4 緑→黄（基礎疾患:喘息）
-  S({pulse:78,sbp:148,dbp:90,spo2:97},'打撲のみで安定'),                                                                       // 5 緑→緑
-  S({rr:18,pulse:86,sbp:128,spo2:97,temp:36.7},'明らかな悪化なし。経過観察'),                                                            // 6 黄→黄
-  S({rr:22,pulse:92,sbp:116,dbp:72,temp:36.8,obs:['足関節の変形・腫脹']},'足関節の変形・腫脹'),           // 7 黄→黄（第4段階:妊婦30週に該当も、引き上げは緑→黄のみ＝黄は据え置き。足関節変形は第2段階基準外の表示専用）
-  S({rr:24,pulse:94,sbp:126,spo2:97},'胸部症状継続'),                                                          // 8 黄→黄
-  S({gcs:13,rr:20,pulse:92,sbp:142,dbp:110,spo2:94,temp:37.0,obs:['大腿部の腫脹']},'大腿部の腫脹が増大。頻脈・血圧上昇・SpO2低下あり'),                   // 9 黄→黄（第4段階:高齢65・糖尿に該当も、引き上げは緑→黄のみ＝黄は据え置き。大腿部腫脹は第2段階基準外の表示専用）
-  S({rr:23,pulse:76,sbp:128,temp:36.5,anatomical:['両下肢の運動・感覚消失']},'両下肢の運動・感覚消失'),              // 10 黄→赤（解剖）★Ver.2.1新赤
-  S({rr:29,pulse:82,sbp:112,dbp:70,spo2:99,temp:36.4},'膝の痛みのみ'),                                                       // 11 黄→黄
-  S({rr:29,dbp:80,temp:36.5},'麻痺所見なし。神経学的に安定'),                                                           // 12 黄→黄
-  S({rr:34,pulse:124,sbp:91,dbp:42,spo2:86,anatomical:['頸静脈の怒張、気管の偏位、患側の呼吸音消失']},'患側の呼吸音消失・気管偏位、血圧低下・SpO2低下'), // 13 赤
-  S({rr:30,pulse:128,sbp:88,dbp:60,spo2:89,shock:true,anatomical:['腹部膨隆']},'血圧低下・腹部膨隆・冷汗'), // 14 赤
-  S({rr:30,pulse:122},'呼吸促迫・頻脈が継続'),                                                                // 15 赤
-  S({rr:31,anatomical:['肩・胸部の圧痛']},'呼吸数高値が継続、肩・胸部痛'),                                    // 16 赤
-  S({gcs:8,rr:8,pulse:42,sbp:191,dbp:128,spo2:86,anatomical:['頭部の開放創、髄液様の鼻漏、頭蓋の陥凹']},'昏睡・徐呼吸、頭部の開放創。血圧上昇・徐脈・SpO2低下'), // 17 赤
-  S({gcs:7,rr:6,pulse:132,spo2:84,mechanism:['NBC災害（化学剤）'],anatomical:['縮瞳・流涎']},'化学剤（神経剤）への曝露。浅表性呼吸・頻脈・SpO2低下、縮瞳・流涎あり'), // 18 赤
-  S({gcs:8,rr:9,sbp:162,dbp:95,spo2:94},'血圧上昇・SpO2低下あり'),                                                           // 19 赤
-  S({rr:24,pulse:130,sbp:78,dbp:52,spo2:92,shock:true,anatomical:['下肢からの活動性出血']},'出血コントロール不良、出血性ショックが進行。SpO2低下あり'), // 20 赤
-  S({gcs:13,rr:32,pulse:126,sbp:82,dbp:54,spo2:92,shock:true,anatomical:['腹部膨隆・腹壁緊張']},'腹部膨隆・腹壁緊張、血圧低下。頻呼吸・SpO2低下あり'), // 21 赤
-  S({pulse:124,mechanism:['１肢以上の挟圧'],anatomical:['左大腿部から下肢の腫脹・知覚異常']},'左大腿部から下肢にかけて4時間以上の挟圧。解除後に頻脈、患肢の腫脹・知覚異常あり'), // 22 赤
-  S({gcs:13,rr:22,pulse:86,sbp:128,dbp:80,spo2:91,temp:36.7,anatomical:['骨盤部の動揺・圧痛']},'骨盤部に動揺と圧痛あり。SpO2低下あり'),      // 23 黄→赤（高齢67）
-  S({gcs:10,pulse:110,sbp:84,dbp:56,spo2:92,temp:34.5,shock:true,mechanism:['体幹部の挟圧']},'体幹部に4時間以上の挟圧。ショック・低体温、頻脈・SpO2低下あり'), // 24 赤
-  S({gcs:8,rr:18,pulse:52,sbp:182,dbp:110,spo2:94},'頭部外傷あり。血圧上昇・徐脈・SpO2低下'),                                                           // 25 赤
-  S({gcs:12,rr:20,pulse:82,sbp:82,dbp:61,spo2:94,temp:36.7,mechanism:['高所墜落'],anatomical:['両上肢痺れ、知覚鈍麻']},'3階相当（約9m）からの高所墜落。血圧低下・SpO2低下、両上肢の痺れ・知覚鈍麻あり'), // 26 赤（高齢70・受傷機転）
-  S({gcs:8,rr:30,pulse:116,sbp:100,dbp:76,spo2:86,anatomical:['口腔内の出血、気道狭窄音（喘鳴）']},'気道確保の継続が必要、頻呼吸・SpO2低下'), // 27 赤
-  S({gcs:10,rr:24,pulse:110,sbp:135,dbp:94,spo2:84,anatomical:['顔面の変形、口腔内出血、気道狭窄音']},'顔面の変形・気道の不安定、頻呼吸・頻脈・SpO2低下'),       // 28 赤
+  S({pulse:86,sbp:118,dbp:74,spo2:99,temp:36.7},'膝の痛み、変形・腫脹なし'),                                              // 0 緑→黄（妊婦20週）
+  S({rr:14,pulse:72,sbp:122,dbp:78,spo2:99,temp:36.4},'肩の可動痛、変形・腫脹なし'),                                       // 1 緑→緑
+  S({pulse:84,sbp:128,temp:36.5},'頭痛が持続している'),                                                                // 2 緑→緑
+  S({pulse:78,sbp:114,dbp:70,spo2:99,temp:36.5},'擦過傷のみ'),                                                     // 3 緑→緑
+  S({rr:22,pulse:88,sbp:132,dbp:84,spo2:95,temp:36.8},'咳き込みが続き、目の痛みを訴える'),                                    // 4 緑→黄（基礎疾患:喘息）
+  S({pulse:78,sbp:148,dbp:90,spo2:97},'腕の痛みを訴える、変形・腫脹なし'),                                                    // 5 緑→緑
+  S({rr:18,pulse:86,sbp:128,spo2:97,temp:36.7},''),                                                           // 6 黄→黄
+  S({rr:22,pulse:92,sbp:116,dbp:72,temp:36.8,obs:['足関節の変形・腫脹']},''),                                          // 7 黄→黄（第4段階:妊婦30週に該当も、引き上げは緑→黄のみ＝黄は据え置き。足関節変形は第2段階基準外の表示専用）
+  S({rr:24,pulse:94,sbp:126,spo2:97},'胸部症状継続、12誘導心電図異常なし'),                                                   // 8 黄→黄
+  S({gcs:13,rr:20,pulse:92,sbp:142,dbp:110,spo2:94,temp:37.0,obs:['大腿部の腫脹','末梢の知覚・色調異状なし']},''),              // 9 黄→黄（第4段階:高齢65・糖尿に該当も、引き上げは緑→黄のみ＝黄は据え置き。大腿部腫脹は第2段階基準外の表示専用）
+  S({rr:23,pulse:76,sbp:128,temp:36.5,anatomical:['両下肢の運動・感覚消失']},''),                                        // 10 黄→赤（解剖）★Ver.2.1新赤
+  S({rr:29,pulse:82,sbp:112,dbp:70,spo2:99,temp:36.4,obs:['膝の痛み','変形・腫脹なし']},''),                             // 11 黄→黄
+  S({rr:29,dbp:80,temp:36.5,obs:['背部痛継続','四肢の運動麻痺なし','血圧左右差なし']},''),                                         // 12 黄→黄
+  S({rr:34,pulse:124,sbp:91,dbp:42,spo2:86,anatomical:['頸静脈の怒張、気管の偏位、患側の呼吸音消失']},''),                         // 13 赤
+  S({rr:30,pulse:128,sbp:88,dbp:60,spo2:89,shock:true,anatomical:['腹部膨隆'],obs:['冷汗']},''),                    // 14 赤
+  S({rr:30,pulse:122,sbp:169,dbp:110,obs:['胸背部痛']},''),                                                       // 15 赤
+  S({rr:31,spo2:88,obs:['右呼吸音湿性ラ音']},''),                                                                     // 16 赤
+  S({gcs:8,rr:8,pulse:42,sbp:191,dbp:128,spo2:86,anatomical:['前額部陥没','髄液様の鼻漏']},''),                          // 17 赤
+  S({gcs:7,rr:6,pulse:132,spo2:84,anatomical:['縮瞳・流涎'],mechanism:['NBC災害（化学剤）']},''),                         // 18 赤
+  S({gcs:8,rr:9,sbp:162,dbp:95,spo2:94},''),                                                                  // 19 赤
+  S({rr:24,pulse:130,sbp:78,dbp:52,spo2:92,shock:true,anatomical:['下肢から活動性出血']},''),                          // 20 赤
+  S({gcs:13,rr:32,pulse:126,sbp:82,dbp:54,spo2:92,shock:true,anatomical:['腹部膨隆・腹壁緊張']},''),                   // 21 赤
+  S({pulse:124,anatomical:['左大腿部から下肢の腫脹・知覚異常'],mechanism:['左大腿部から下肢にかけて4時間以上の挟圧']},''),                       // 22 赤
+  S({gcs:13,rr:22,pulse:86,sbp:128,dbp:80,spo2:91,temp:36.7,anatomical:['骨盤部の動揺・圧痛']},''),                    // 23 黄→赤（高齢67）
+  S({gcs:10,pulse:110,sbp:84,dbp:56,spo2:92,temp:34.5,shock:true,mechanism:['体幹部の挟圧']},''),                   // 24 赤
+  S({gcs:8,rr:8,pulse:52,sbp:182,dbp:110,spo2:94,obs:['頭部外傷','呼吸不規則']},''),                                   // 25 赤
+  S({gcs:12,rr:20,pulse:82,sbp:82,dbp:61,spo2:94,temp:36.7,anatomical:['両上下肢痺れ、知覚鈍麻'],mechanism:['高所墜落']},''), // 26 赤（高齢70・受傷機転）
+  S({gcs:8,rr:30,pulse:116,sbp:100,dbp:76,spo2:86,anatomical:['口腔内の出血、気道狭窄音（喘鳴）']},''),                       // 27 赤
+  S({gcs:10,rr:24,pulse:110,sbp:135,dbp:94,spo2:84,anatomical:['顔面の変形、口腔内出血、気道狭窄音']},''),                     // 28 赤
   null,null,null,null,                                                                                         // 29-32 黒
-  S({gcs:13,rr:21,pulse:94,sbp:118,dbp:74,spo2:97,temp:36.8},'腹部所見は継続。循環は代償域'),                                               // 33 黄→黄
-  S({rr:10,pulse:110,sbp:152,dbp:95,temp:36.8},'右大腿部の挟圧解除後に頻脈・血圧上昇。経過観察'),                                                 // 34 黄→黄
-  S({rr:10,sbp:136,dbp:86},'症状改善傾向。状態安定'),                                                         // 35 黄→黄
-  S({gcs:10,rr:29,pulse:128,sbp:80,dbp:52,spo2:88,shock:true,mechanism:['爆発']},'爆発（爆風・破片）による多発外傷。出血が続き血圧低下・SpO2低下あり'), // 36 赤
-  S({gcs:10,rr:8,pulse:112,spo2:86,mechanism:['NBC災害（化学剤・神経剤）'],anatomical:['縮瞳・流涎']},'化学剤（神経剤）への曝露。呼吸抑制・頻脈・SpO2低下、縮瞳・流涎あり'), // 37 赤
-  S({gcs:12,rr:32,pulse:86,sbp:126,spo2:90,temp:36.8,mechanism:['爆発']},'近距離爆発の爆風により受傷。頻呼吸・SpO2低下あり'),                        // 38 赤（受傷機転）
-  S({rr:31,spo2:89,anatomical:['患側の呼吸音減弱、胸郭運動の左右差']},'呼吸促迫・SpO2低下、胸郭運動に左右差あり'), // 39 赤
-  S({rr:34,pulse:74,sbp:118,dbp:76,spo2:94,temp:36.5},'歩行可能だったが頻呼吸継続、詳細評価が必要'),                   // 40 緑→赤（頻呼吸）
-  S({rr:20,pulse:92,sbp:122,dbp:78,spo2:97,temp:36.9,mechanism:['爆発']},'爆発による多発性受傷。状態はやや不安定'),                             // 41 緑→黄（受傷機転）
-  S({rr:31,pulse:82,dbp:80,spo2:94},'歩行可能だったが頻呼吸継続、経過観察が必要'),                           // 42 緑→赤（頻呼吸）
-  S({rr:18,pulse:84,sbp:152,dbp:94,spo2:97,temp:36.9},'症状継続のため経過観察が必要'),                                                         // 43 緑→黄（基礎疾患:透析）
+  S({gcs:13,rr:21,pulse:94,sbp:118,dbp:74,spo2:97,temp:36.8,obs:['腹部に打撲痕あり']},''),                            // 33 黄→黄
+  S({rr:10,pulse:110,sbp:152,dbp:95,temp:36.8},'右大腿部の挟圧解除後に頻脈・血圧上昇。'),                                        // 34 黄→黄
+  S({rr:10,sbp:136,dbp:86,mechanism:['NBC災害（化学剤・神経剤）']},''),                                                  // 35 黄→黄
+  S({gcs:10,rr:29,pulse:128,sbp:80,dbp:52,spo2:88,shock:true,mechanism:['爆発']},'爆風と破片による多発外傷。複数箇所から出血が続いている'), // 36 赤
+  S({gcs:10,rr:8,pulse:112,spo2:86,anatomical:['縮瞳・流涎'],mechanism:['NBC災害（化学剤・神経剤）']},''),                    // 37 赤
+  S({gcs:12,rr:32,pulse:86,sbp:126,spo2:90,temp:36.8,mechanism:['爆発']},'近距離で爆風を受けた。胸の苦しさを訴える'),               // 38 赤（受傷機転）
+  S({gcs:13,rr:36,spo2:89,anatomical:['患側の呼吸音減弱、胸郭運動の左右差あり'],obs:['努力様呼吸']},''),                              // 39 赤
+  S({gcs:13,rr:34,pulse:74,sbp:118,dbp:76,spo2:91,temp:36.5,obs:['胸部打撲痕']},''),                               // 40 緑→赤（頻呼吸）
+  S({rr:20,pulse:92,sbp:122,dbp:78,spo2:97,temp:36.9,mechanism:['爆発']},'体幹部、四肢に打撲痕あり'),                       // 41 緑→黄（受傷機転）
+  S({rr:31,pulse:82,dbp:80,spo2:88},'息苦しさを訴える'),                                                              // 42 緑→赤（頻呼吸）
+  S({rr:18,pulse:84,sbp:152,dbp:94,spo2:97,temp:36.9,mechanism:['NBC災害（化学剤・神経剤）']},''),                       // 43 緑→黄（基礎疾患:透析）
 ];
 
 // attach
@@ -637,12 +851,190 @@ PT.forEach((p,i)=>{
   p.pregWeeks=PREG[i]||null;
 });
 
-// スマホ版はStage 1・2のみ（傷病者No.・構成はPC版SSOTと同一。build-mobile.mjsが先頭2件を注入）
+// 全ステージ（傷病者No.・構成はPC版SSOTと同一。build-mobile.mjsが注入）
 const STAGES=[
   {name:"Stage 1｜雑踏事故",ids:[0,1,2,3,4,6,7,8,9,10,11,13,14,15,29]},
   {name:"Stage 2｜交通多重事故",ids:[0,1,2,6,7,8,9,13,14,15,16,20,21,22,25,26,27,29,30,23]},
+  {name:"Stage 3｜電車脱線",ids:[0,1,3,5,6,7,8,9,11,13,14,15,16,17,20,21,22,25,26,27,28,29,30,31,39]},
+  {name:"Stage 4｜建物倒壊",ids:[40,41,2,3,6,7,8,11,12,33,34,35,13,14,15,16,17,18,19,20,21,22,23,24,25,26,38,39,29,30]},
+  {name:"Stage 5｜化学災害（上級）",ids:[42,43,5,6,34,35,36,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,37,38,39,13,29,30,31,32]},
 ];
 // === SSOT-DATA:END ===
+
+// === SSOT-TEXT:BEGIN ===
+// （自動注入：jsファイル保管場所/patientText.js。手で編集しないこと）
+// ============================================================
+// buildPatientText ― 傷病者テキスト生成の「単一の真実」
+// ------------------------------------------------------------
+// 構造化フィールド（バイタル）から、画面表示文と VOICEVOX 読み上げ台本を
+// 同一の純粋関数で生成する。display と voice で別実装にしない。
+//
+//   buildPatientText(p, { mode:'START'|'PAT', target:'display'|'voice' })
+//
+// - mode   : START法（1次）か PAT法（2次）か
+// - target : 'display'（画面・漢字記号OK）か 'voice'（VOICEVOX台本・読み仮名化）
+//
+// 入力 p は「組み立て済み傷病者オブジェクト」:
+//   START: canWalk, breathing, respiratoryRate, radialPulse, paleColdSweat,
+//          heartRate, followsCommands, name, age
+//   PAT  : 上記 + secondary{gcs,rr,pulse,sbp,dbp,spo2,temp,shock,
+//          anatomical[],obs[],mechanism[],changeNote}, hx, hxRisk, pregWeeks
+//
+// 注: バイタルの「数値」は一切ここに書かない。すべて p から読む。
+//     この関数の voice 出力は、現行 読み上げ台本_VOICEVOX(.._PAT).txt を再現する。
+// ============================================================
+(function (root, factory) {
+  const api = factory();
+  // ブラウザ(PC版 <script>)：グローバルへ
+  root.buildPatientText = api.buildPatientText;
+  root.PATIENT_TEXT_VOICE_RULES = api.VOICE_RULES;
+  // Node(生成・検証スクリプト)：module.exports
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+
+  // ---- 読み仮名化ルール（voice専用）。changeNote等の地の文に適用 ----
+  // ※ 妊娠/妊婦は要援護者文を明示生成するためここには入れない。
+  const VOICE_RULES = [
+    [/橈骨動脈/g, 'とうこつどうみゃく'],
+    [/右呼吸音湿性ラ音/g, 'みぎこきゅうおんしっせいらおん'],
+    [/前額部陥没/g, 'ぜんがくぶかんぼつ'],
+    [/胸背部痛/g, 'きょうはいぶつう'],
+    [/胸部症状/g, 'きょうぶしょうじょう'],
+    [/腹部膨隆/g, 'ふくぶぼうりゅう'],
+    [/腹壁緊張/g, 'ふくへききんちょう'],
+    [/口腔内/g, 'こうくうない'],
+    [/足関節/g, 'そくかんせつ'],
+    [/色調/g, 'しきちょう'],
+    [/橈骨/g, 'とうこつ'],
+    [/蒼白/g, 'そうはく'],
+    [/冷汗/g, 'れいかん'],
+    [/従命/g, 'じゅうめい'],
+    [/SpO2/gi, 'エスピーオーツー'],
+    [/GCS/gi, 'ジーシーエス'],
+    [/挟圧/g, 'きょうあつ'],
+    [/浅表性/g, 'せんぴょうせい'],
+    [/(\d+(?:\.\d+)?)\s*m(?![a-zA-Z])/g, '$1メートル'], // 約9m → 約9メートル
+  ];
+  function kana(s) {
+    if (s == null) return '';
+    let t = String(s);
+    for (const [re, rep] of VOICE_RULES) t = t.replace(re, rep);
+    return t;
+  }
+
+  // ---- 表示用ラベル（ui.js と同じ語彙）----
+  const RADIAL_DISP = { normal: '触知可', weak: '触れるが微弱', none: '触知不可' };
+  const RADIAL_VOICE = { normal: '触知可', weak: '触れるが微弱', none: '触知不可' };
+  const fmtTemp = (t) => Number(t).toFixed(1); // 37 → "37.0"
+
+  // 要援護者（音声・表示共通の素の語）。triageLogic の ELDER_MIN65 / CHILD_MAX15 に対応。
+  function vulnPhrases(p, target) {
+    const o = [];
+    if (p.age != null && p.age <= 15) o.push('小児');
+    if (p.age != null && p.age >= 65) o.push('高齢者');
+    if (p.pregWeeks) o.push((target === 'voice' ? 'にんしん' : '妊娠') + p.pregWeeks + '週');
+    return o;
+  }
+
+  // ============================================================
+  // START（1次）
+  // ============================================================
+  function buildStart(p, target) {
+    const voice = target === 'voice';
+    const walk = p.canWalk ? '歩行可能' : '歩行不可';
+    const cmd = p.followsCommands ? 'あり' : 'なし';
+
+    if (voice) {
+      let s = `名前は${p.name}、${p.age}歳。${walk}。`;
+      if (p.breathing === 'yes') {
+        s += `自発呼吸あり。呼吸数${p.respiratoryRate}回。`;
+        s += `とうこつどうみゃくは${RADIAL_VOICE[p.radialPulse] || p.radialPulse}。`;
+        // 現行台本の表記をそのまま再現：あり時は「は」を付けない（原文の不統一）。
+        s += `皮膚のそうはくやれいかん${p.paleColdSweat ? 'あり' : 'はなし'}。`;
+        s += `脈拍は${p.heartRate}回。`;
+      } else if (p.breathing === 'afterAirway') {
+        s += '自発呼吸なし。気道確保後に呼吸再開。';
+      } else if (p.breathing === 'noneAfterAirway') {
+        s += '自発呼吸なし。気道確保後も呼吸再開せず。';
+      } else { // 'no'
+        s += '自発呼吸なし。';
+      }
+      s += `じゅうめい反応${cmd}。`;
+      return s;
+    }
+
+    // display（画面・漢字）
+    let s = `${walk}。`;
+    if (p.breathing === 'yes') {
+      s += `自発呼吸あり、呼吸数${p.respiratoryRate}回/分。`;
+      s += `橈骨動脈${RADIAL_DISP[p.radialPulse] || p.radialPulse}。`;
+      s += `皮膚の蒼白・冷汗${p.paleColdSweat ? 'あり' : 'なし'}。`;
+      s += `脈拍${p.heartRate}回/分。`;
+    } else if (p.breathing === 'afterAirway') {
+      s += '自発呼吸なし。気道確保後に呼吸再開。';
+    } else if (p.breathing === 'noneAfterAirway') {
+      s += '自発呼吸なし。気道確保後も呼吸再開せず。';
+    } else {
+      s += '自発呼吸なし。';
+    }
+    s += p.followsCommands ? '指示に従える。' : '指示に従えない。';
+    return s;
+  }
+
+  // ============================================================
+  // PAT（2次）
+  // ============================================================
+  function buildPat(p, target) {
+    const voice = target === 'voice';
+    const honor = voice ? 'さん' : '';
+    const walk = p.canWalk ? '歩行可能' : '歩行不可';
+    const s0 = `名前は${p.name}${honor}、${p.age}歳。${walk}。`;
+
+    // 黒タグ（secondary無し）＝2次対象外
+    if (!p.secondary) return s0 + '黒タグのため、2次トリアージ対象外。';
+
+    const s = p.secondary;
+    const dbp = s.dbp != null ? s.dbp : '—';
+    const sp = voice ? '　' : ' '; // 血圧の後の空白（voiceは全角）
+
+    // 共通バイタル部
+    // 順序（2026-12）：バイタル → ショック・既往歴 → 所見 → 受傷機転 → 特記事項 → 要援護者
+    let body =
+      `意識レベルジーシーエス${s.gcs}。` +
+      `呼吸数${s.rr}回。` +
+      `脈拍${s.pulse}回。` +
+      `血圧${sp}${s.sbp}/${dbp}。` +
+      `エスピーオーツー${s.spo2}パーセント。` +
+      `体温${fmtTemp(s.temp)}度。`;
+
+    // 付帯情報の順序：ショック → 既往歴 → 所見(anatomical+obs) → 受傷機転 → 特記事項 → 要援護者
+    if (s.shock) body += 'ショック症状あり。';
+    if (p.hx && p.hx !== 'なし') body += `既往歴、${p.hx}。`;
+    const findings = [...(s.anatomical || []), ...(s.obs || [])];
+    for (const f of findings) body += `${f}。`;
+    const mech = (s.mechanism || []).filter(Boolean);
+    if (mech.length) body += `受傷機転、${mech.join('、')}。`;
+    const note = String(s.changeNote || '').trim().replace(/。+$/, '');
+    if (note) body += `${note}。`;
+    for (const v of vulnPhrases(p, target)) body += `${v}。`;
+
+    return s0 + (voice ? kana(body) : body);
+  }
+
+  function buildPatientText(p, opts) {
+    const mode = (opts && opts.mode) || 'START';
+    const target = (opts && opts.target) || 'display';
+    return mode === 'PAT' ? buildPat(p, target) : buildStart(p, target);
+  }
+
+  return { buildPatientText, VOICE_RULES };
+});
+// === SSOT-TEXT:END ===
+
+// ============================================================
+// THEME：採用デザイン「指令HUD」の文言（タグ選択の見出しなど）
+// ============================================================
+const THEME={"name": "hud", "tagPrompt": "— TRIAGE TAG SELECT —", "kirokuPrompt": ""};
 
 // ============================================================
 // GAME STATE
@@ -657,6 +1049,8 @@ let GS={
   timerSec:0,timerDir:1,timerInterval:null,startTime:0,
   sessionStartedAt:null,
   showFeedback:false,
+  kirokuLevel:'beginner',
+  kirokuAnswers:[],
 };
 
 // ============================================================
@@ -686,6 +1080,36 @@ function selMode(btn){
   btn.classList.add('sel');
   GS.triage=btn.dataset.triage;
   GS.mode=btn.dataset.mode;
+  // 記載訓練はステージに関係なく出題するため、ステージ選択の代わりに制限時間・読み上げを出す
+  const kiroku=GS.mode==='kiroku';
+  document.querySelector('.stage-section').classList.toggle('hide',kiroku);
+  document.getElementById('kiroku-section').classList.toggle('show',kiroku);
+  updateKirokuLevelLabels();
+}
+
+// ============================================================
+// 記載訓練：制限時間（統合版 ui.js と同一）
+// ============================================================
+function kirokuSecondsTable(){
+  return GS.triage==='pat'
+    ?{beginner:90,intermediate:80,advanced:70}
+    :{beginner:50,intermediate:40,advanced:30};
+}
+function kirokuSeconds(){const t=kirokuSecondsTable();return t[GS.kirokuLevel]||t.beginner;}
+function kirokuLevelLabel(){return{beginner:'初級',intermediate:'中級',advanced:'上級'}[GS.kirokuLevel]||'初級';}
+// 秒数を「1分30秒」形式で表示（60秒未満は「50秒」）
+function fmtSec(s){return s>=60?(Math.floor(s/60)+'分'+(s%60?(s%60)+'秒':'')):s+'秒';}
+function updateKirokuLevelLabels(){
+  const tbl=kirokuSecondsTable();
+  document.querySelectorAll('.kiroku-level-btn').forEach(b=>{
+    const sub=b.querySelector('.kl-sub');
+    if(sub&&tbl[b.dataset.level]!=null)sub.textContent=fmtSec(tbl[b.dataset.level]);
+  });
+}
+function selKirokuLevel(btn){
+  document.querySelectorAll('.kiroku-level-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  GS.kirokuLevel=btn.dataset.level;
 }
 
 function selStage(btn){
@@ -719,9 +1143,16 @@ function playNg(){beep(220,0.3,'sawtooth',0.25);}
 // ============================================================
 function startGame(){
   const t=GS.triage, si=GS.stageIdx;
-  GS={...GS,score:0,combo:0,maxCombo:0,comboMult:1.0,correct:0,total:0,under:0,over:0,errors:[],records:[],poolPos:0,showFeedback:false,sessionStartedAt:new Date().toISOString()};
+  GS={...GS,score:0,combo:0,maxCombo:0,comboMult:1.0,correct:0,total:0,under:0,over:0,errors:[],records:[],kirokuAnswers:[],poolPos:0,showFeedback:false,sessionStartedAt:new Date().toISOString()};
+  stopVoice();
 
-  if(t==='pat'){
+  if(GS.mode==='kiroku'){
+    // 統合版と同じ出題：START＝全44名から15名、PAT＝2次対象（黒タグ以外）から15名。ステージは使わない
+    const all=PT.map((_,i)=>i);
+    GS.pool=shuffle(t==='pat'?all.filter(i=>PT[i].secondary!==null):all).slice(0,15);
+    // iPhone等：タップの処理中に音声を「許可」しておく（以後の自動再生・時間切れ後の再生が通る）
+    if(document.getElementById('chk-voice').checked)unlockVoice();
+  } else if(t==='pat'){
     const ids=[...STAGES[si].ids].filter(i=>PT[i].secondary!==null);
     GS.pool=shuffle(ids);
   } else {
@@ -732,13 +1163,23 @@ function startGame(){
   if(GS.mode==='timeattack'){
     GS.timerSec=t==='pat'?CFG.TIME_ATTACK_PAT_SEC:CFG.TIME_ATTACK_SEC;
     GS.timerDir=-1;
+  } else if(GS.mode==='kiroku'){
+    GS.timerSec=kirokuSeconds();
+    GS.timerDir=-1;
   } else {
     GS.timerSec=0;
     GS.timerDir=1;
   }
   GS.startTime=Date.now();
 
-  document.getElementById('g-stage').textContent=STAGES[si].name;
+  // ステージ名は2段表示（例：1段目 Stage 1／2段目 雑踏事故）
+  const stLines=GS.mode==='kiroku'
+    ?[(t==='pat'?'PAT法':'START法')+' 記載訓練',kirokuLevelLabel()]
+    :STAGES[si].name.split('｜');
+  const stEl=document.getElementById('g-stage');
+  stEl.textContent='';
+  stLines.forEach(x=>{const sp=document.createElement('span');sp.textContent=x;stEl.appendChild(sp);});
+  stEl.title=stLines.join(' ');
   showScreen('sc-game');
   startTimer();
   renderPatient();
@@ -751,6 +1192,11 @@ function startTimer(){
   GS.timerInterval=setInterval(()=>{
     GS.timerSec--;
     if(GS.timerSec<=0){
+      if(GS.mode==='kiroku'){
+        // 記載訓練：時間切れで自動的に次の傷病者へ（統合版と同じ）
+        GS.timerSec=0;updateTimerDisplay();kirokuTimeoutAdvance();
+        return;
+      }
       clearInterval(GS.timerInterval);GS.timerSec=0;updateTimerDisplay();endGame();
       return;
     }
@@ -763,7 +1209,7 @@ function updateTimerDisplay(){
   if(GS.mode==='practice'){el.textContent='--:--';el.classList.remove('danger');return;}
   const s=Math.abs(GS.timerSec);
   el.textContent=Math.floor(s/60)+':'+(s%60<10?'0':'')+(s%60);
-  el.classList.toggle('danger',GS.mode==='timeattack'&&GS.timerSec<=30);
+  el.classList.toggle('danger',(GS.mode==='timeattack'&&GS.timerSec<=30)||(GS.mode==='kiroku'&&GS.timerSec<=10));
 }
 
 // ============================================================
@@ -784,14 +1230,18 @@ function renderPatient(){
   const p=PT[pid];
   const isPAT=GS.triage==='pat';
 
-  let html='<div class="patient-card">';
+  let html='';
+  // 記載訓練プログレス
+  if(GS.mode==='kiroku'){
+    html+=`<div class="kiroku-progress"><span>傷病者 <b>${GS.poolPos+1}</b> / ${GS.pool.length}</span><span>時間切れ・「次の傷病者」で進みます</span></div>`;
+  }
+  html+='<div class="patient-card">';
   const primaryTagHtml=isPAT?`<span class="primary-tag">1次 ${chip(judge(p))}</span>`:'';
   html+=`<div class="pc-hdr"><span class="pc-num">No.${pid+1}</span><span class="pc-name">${p.name}（${p.age}歳）</span>${primaryTagHtml}</div>`;
   html+=`<div class="pc-desc">${p.narrative}</div>`;
 
   if(isPAT && p.secondary){
     const s=p.secondary;
-    html+=`<div class="change-banner"><strong>特記事項</strong>${s.changeNote||''}</div>`;
     html+='<div class="pat-findings">';
     html+=fi2('意識（GCS）',s.gcs,'');
     html+=fi2('呼吸数',s.rr,'回/分');
@@ -805,6 +1255,10 @@ function renderPatient(){
     const anatAll=[...(s.anatomical||[]),...(s.obs||[])];
     const anatText=anatAll.length>0?anatAll.join('<br>'):'なし';
     html+=`<div class="anat-box"><div class="anat-lbl">解剖学的所見</div>${anatText}</div>`;
+    // 受傷機転（判定のPAT第3段階に使う欄をそのまま表示）→ 特記事項（空なら出さない）
+    const mech=(s.mechanism||[]).filter(Boolean);
+    if(mech.length>0) html+=`<div class="anat-box"><div class="anat-lbl">受傷機転</div>${mech.join('<br>')}</div>`;
+    if(s.changeNote&&String(s.changeNote).trim()) html+=`<div class="anat-box"><div class="anat-lbl">特記事項</div>${s.changeNote}</div>`;
     const vl=vulnList(p).filter(v=>!v.startsWith('基礎疾患'));
     if(vl.length>0){
       html+=`<div class="vuln-box"><div class="vuln-lbl">要援護者情報</div>${vl.join('、')}</div>`;
@@ -814,12 +1268,12 @@ function renderPatient(){
     html+=fi('歩行',p.canWalk?'可能':'不可能');
     html+=fi('自発呼吸',breathingLabel(p.breathing));
     if(p.breathing==='yes'||p.breathing==='afterAirway'){
-      html+=fi('呼吸数',p.respiratoryRate!=null?p.respiratoryRate+'回/分':'—');
+      html+=fi('呼吸数',p.respiratoryRate!=null?p.respiratoryRate+'<span class="unit">回/分</span>':'—');
     }
     if(p.breathing==='yes'){
       html+=fi('橈骨動脈',radialLabel(p.radialPulse));
       html+=fi('皮膚（蒼白・冷汗）',p.paleColdSweat?'あり':'なし');
-      html+=fi('脈拍',p.heartRate+'回/分');
+      html+=fi('脈拍',p.heartRate+'<span class="unit">回/分</span>');
       html+=fi('従命反応',p.followsCommands?'指示に従える':'指示に従えない');
     }
     html+='</div>';
@@ -830,11 +1284,30 @@ function renderPatient(){
     html+='<div class="practice-hint">練習モード：タグを選択すると解説が表示されます</div>';
   }
 
+  if(GS.mode==='kiroku'){
+    html+='<div class="kiroku-credit">音声：VOICEVOX:四国めたん</div>';
+  }
+
   body.innerHTML=html;
 
   // 下部固定のタグボタン
   const bar=document.getElementById('tag-bar');
-  let bh='';
+  if(GS.mode==='kiroku'){
+    // 記載訓練はタグ入力なし（統合版と同じ）。代わりに「もう一度聞く」「次の傷病者」
+    bar.className='tag-bar cols2';
+    bar.innerHTML=(THEME.kirokuPrompt?`<div class="tag-prompt">${THEME.kirokuPrompt}</div>`:'')+`<button class="kb-btn kb-replay" onclick="reReadKiroku()">🔊 もう一度聞く</button>`+
+      `<button class="kb-btn kb-next" onclick="kirokuSkip()">→ 次の傷病者</button>`;
+    bar.style.display='grid';
+    GS.startTime=Date.now();
+    GS.timerSec=kirokuSeconds();
+    updateTimerDisplay();
+    updateHUD();
+    document.getElementById('g-body').scrollTop=0;
+    window.scrollTo(0,0);
+    if(document.getElementById('chk-voice').checked)playPatientVoice(pid,isPAT);
+    return;
+  }
+  let bh=THEME.tagPrompt?`<div class="tag-prompt">${THEME.tagPrompt}</div>`:'';
   bh+=`<button class="tag-btn tb-red" onclick="selectTag('RED')">赤Ⅰ<span class="tb-sub">最優先</span></button>`;
   bh+=`<button class="tag-btn tb-yellow" onclick="selectTag('YELLOW')">黄Ⅱ<span class="tb-sub">待機的</span></button>`;
   bh+=`<button class="tag-btn tb-green" onclick="selectTag('GREEN')">緑Ⅲ<span class="tb-sub">軽症</span></button>`;
@@ -852,11 +1325,17 @@ function renderPatient(){
 }
 
 function fi(lbl,val){return `<div class="fi"><div class="fi-lbl">${lbl}</div><div class="fi-val">${val}</div></div>`;}
-function fi2(lbl,val,unit){return `<div class="pat-fi"><div class="pat-lbl">${lbl}</div><div class="pat-val">${val}${unit}</div></div>`;}
+function fi2(lbl,val,unit){return `<div class="pat-fi"><div class="pat-lbl">${lbl}</div><div class="pat-val">${val}${unit?`<span class="unit">${unit}</span>`:''}</div></div>`;}
 function breathingLabel(b){return{yes:'自発呼吸あり',no:'呼吸なし',afterAirway:'気道確保後に呼吸再開',noneAfterAirway:'気道確保後も呼吸なし'}[b]||b;}
 function radialLabel(r){return{normal:'触知可',weak:'触れるが微弱',none:'触知不可'}[r]||r;}
 
 function updateHUD(){
+  if(GS.mode==='kiroku'){
+    document.getElementById('g-score').textContent='';
+    document.getElementById('g-combo').textContent='';
+    document.getElementById('g-prog').textContent=(GS.poolPos+1)+'/'+GS.pool.length;
+    return;
+  }
   document.getElementById('g-score').textContent='Score '+GS.score;
   document.getElementById('g-combo').textContent=GS.combo>=2?'Combo ×'+GS.combo:'';
   if(GS.mode!=='timeattack') document.getElementById('g-prog').textContent=GS.poolPos+'/'+GS.pool.length;
@@ -868,6 +1347,7 @@ function updateHUD(){
 // ============================================================
 function selectTag(chosen){
   if(GS.showFeedback)return;
+  if(GS.mode==='kiroku')return; // 記載訓練はタグ入力なし
   const pid=getCurrentPid();
   const p=PT[pid];
   const isPAT=GS.triage==='pat';
@@ -992,8 +1472,8 @@ function judgeExplainText(p){
   if(p.breathing==='afterAirway'){s+='<b>START2:</b> 気道確保にて呼吸再開 → <b>赤Ⅰ</b> 確定';return s;}
   s+='START2: 自発呼吸あり → START3へ<br>';
   if(p.respiratoryRate>=CFG.RR_TACHY){s+=`<b>START3:</b> 呼吸数${p.respiratoryRate}回/分（≥30） → <b>赤Ⅰ</b> 確定`;return s;}
-  if(CFG.RR_BRADY_ENABLED&&p.respiratoryRate<=CFG.RR_BRADY){s+=`<b>START3:</b> 呼吸数${p.respiratoryRate}回/分（≤9・徐呼吸） → <b>赤Ⅰ</b> 確定`;return s;}
-  s+=`START3: 呼吸数${p.respiratoryRate}回/分（正常） → START4へ<br>`;
+  if(CFG.RR_BRADY_ENABLED&&p.respiratoryRate!=null&&p.respiratoryRate<=CFG.RR_BRADY){s+=`<b>START3:</b> 呼吸数${p.respiratoryRate}回/分（≤9・徐呼吸） → <b>赤Ⅰ</b> 確定`;return s;}
+  s+=p.respiratoryRate!=null?`START3: 呼吸数${p.respiratoryRate}回/分（正常） → START4へ<br>`:'START3: 呼吸数 記録なし → START4へ<br>';
   if(p.radialPulse==='none'){s+='<b>START4:</b> 橈骨動脈 触知不可 → <b>赤Ⅰ</b> 確定';return s;}
   if(p.radialPulse==='weak'){s+='<b>START4:</b> 橈骨動脈 末梢微弱 → <b>赤Ⅰ</b> 確定';return s;}
   if(p.paleColdSweat){s+='<b>START4:</b> 皮膚の蒼白・冷汗あり → <b>赤Ⅰ</b> 確定';return s;}
@@ -1029,8 +1509,121 @@ function judge2ExplainText(p){
 function confirmQuit(){
   if(confirm('ゲームを終了してタイトルへ戻りますか？')){
     if(GS.timerInterval)clearInterval(GS.timerInterval);
+    stopVoice();
     showScreen('sc-title');
   }
+}
+
+// ============================================================
+// 記載訓練（統合版 ui.js KIROKU HELPERS と同一の流れ）
+// ============================================================
+function kirokuRecordSkip(elapsed){
+  const pid=getCurrentPid();
+  const p=PT[pid];
+  const isPAT=GS.triage==='pat';
+  const correct=isPAT?judge2(p):judge(p);
+  if(!(isPAT&&correct===null)){
+    const step=triageStep(p,isPAT);
+    GS.records.push(makeAnswerRecord({pid,p,chosen:null,correct,isPAT,step,elapsed,ok:false,points:0}));
+    GS.kirokuAnswers.push({pid,yourTag:null,correctTag:correct});
+  }
+  GS.poolPos++;
+  if(GS.poolPos>=GS.pool.length){endGame();return;}
+  GS.timerSec=kirokuSeconds();
+  renderPatient();
+}
+function kirokuTimeoutAdvance(){kirokuRecordSkip(kirokuSeconds());}
+function kirokuSkip(){
+  if(GS.mode!=='kiroku'||GS.poolPos>=GS.pool.length)return;
+  kirokuRecordSkip((Date.now()-GS.startTime)/1000);
+}
+function reReadKiroku(){
+  if(GS.poolPos>=GS.pool.length)return;
+  unlockVoice();
+  playPatientVoice(getCurrentPid(),GS.triage==='pat');
+}
+
+// ============================================================
+// 読み上げ（統合版 playPatientVoice と同じ：音声ファイル優先・失敗時は合成音声）
+// スマホ版は圧縮版 audio/start/p{No}.mp3・audio/pat/p{No}.mp3 を使う。
+// fetch→Blob で読み込む（iPhoneのRange要求とService Workerキャッシュの相性問題を避け、
+// 一度再生した音声は2回目以降オフラインでも鳴る）。fetch できないとき（file://・取得失敗）は
+// <audio> へ直接指定、それも失敗したら合成音声。
+// ============================================================
+let VOICE_EL=null, VOICE_TOKEN=0, VOICE_UNLOCKED=false;
+const VOICE_BLOBS={};
+// 無音WAV（0.1秒）：iPhoneはタップ中に一度再生した<audio>なら以後も再生できる
+const SILENT_WAV='data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+function getVoiceEl(){
+  if(!VOICE_EL){VOICE_EL=new Audio();VOICE_EL.preload='auto';VOICE_EL.setAttribute('playsinline','');}
+  return VOICE_EL;
+}
+function unlockVoice(){
+  try{
+    const a=getVoiceEl();
+    if(!VOICE_UNLOCKED){
+      a.src=SILENT_WAV;
+      const pr=a.play();
+      if(pr&&pr.then)pr.then(()=>{VOICE_UNLOCKED=true;}).catch(()=>{});
+    }
+  }catch(e){}
+  // 合成音声（フォールバック用）もタップ中に起こしておく
+  try{
+    if(window.speechSynthesis&&!unlockVoice.tts){
+      const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='ja-JP';
+      window.speechSynthesis.speak(u);unlockVoice.tts=true;
+    }
+  }catch(e){}
+}
+function stopVoice(){
+  VOICE_TOKEN++;
+  try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}
+  if(VOICE_EL){try{VOICE_EL.pause();}catch(e){}}
+}
+function voiceUrl(pid,isPAT){return 'audio/'+(isPAT?'pat':'start')+'/p'+(pid+1)+'.mp3';}
+function playPatientVoice(pid,isPAT){
+  stopVoice();
+  const token=VOICE_TOKEN;
+  const p=PT[pid];
+  const url=voiceUrl(pid,isPAT);
+  let done=false;
+  const fallback=function(){
+    if(done||token!==VOICE_TOKEN)return;
+    done=true;
+    speakPatient(p,isPAT);
+  };
+  const play=function(blobUrl){
+    if(token!==VOICE_TOKEN)return;
+    const a=getVoiceEl();
+    a.onerror=fallback;
+    a.onplaying=function(){done=true;};
+    a.src=blobUrl;
+    try{a.currentTime=0;}catch(e){}
+    const pr=a.play();
+    if(pr&&pr.catch)pr.catch(fallback);
+  };
+  if(VOICE_BLOBS[url]){play(VOICE_BLOBS[url]);return;}
+  // PCでHTMLを直接開いた場合（file://）は fetch が使えないため、統合版と同じく
+  // <audio> にファイルを直接指定して再生する。それも失敗したら合成音声。
+  const direct=function(){ if(token===VOICE_TOKEN&&!done)play(url); };
+  if(location.protocol==='file:'){direct();return;}
+  fetch(url).then(function(res){
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    return res.blob();
+  }).then(function(b){
+    if(!b||!b.size)throw new Error('empty');
+    VOICE_BLOBS[url]=URL.createObjectURL(b);
+    play(VOICE_BLOBS[url]);
+  }).catch(direct);
+}
+function speakPatient(p,isPAT){
+  if(!window.speechSynthesis)return;
+  window.speechSynthesis.cancel();
+  // 表示文・VOICEVOX台本と同一の生成器（patientText.js を build-mobile.mjs が注入）
+  const text=buildPatientText(p,{mode:isPAT?'PAT':'START',target:'voice'});
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='ja-JP';u.rate=1.0;
+  window.speechSynthesis.speak(u);
 }
 
 // ============================================================
@@ -1106,6 +1699,7 @@ function analyzeSession(){
 }
 
 function sessionTitle(){
+  if(GS.mode==='kiroku')return (GS.triage==='pat'?'PAT法':'START法')+' 記載訓練 '+kirokuLevelLabel()+' '+kirokuSeconds()+'秒';
   const mode={timeattack:'タイムアタック',practice:'練習モード'}[GS.mode]||GS.mode;
   return (GS.triage==='pat'?'PAT法':'START法')+' '+mode+' '+(STAGES[GS.stageIdx]?STAGES[GS.stageIdx].name:'');
 }
@@ -1170,147 +1764,8 @@ function renderAnalysis(summary,history){
   </div>`;
 }
 
-// ===== 結果送信（Googleスプレッドシート集計）=====
-// 統合版と同一のGASウェブアプリに送信（シンポジウム向けデータ収集）
-const SHEET_WEBAPP_URL='https://script.google.com/macros/s/AKfycbwwcady9lJO8YXr96kD_jXtJhL4aq4u9AZ42j-Qlnu7N-ThkLIFdvDmhXyD-MPOjHjlpQ/exec';
-const PARTICIPANT_ID_KEY='triageParticipantId';
-const PARTICIPANT_PROFILE_KEY='triageParticipantProfile';
-const QUAL_OPTIONS=['救急救命士','標準課程','その他'];
-const YEARS_OPTIONS=['０～５年未満','５年～10年未満','10年以上'];
-const SENT_SESSIONS=new Set();
-
-// 送信対象は1次(START)・2次(PAT)のタイムアタックのみ（練習は対象外）
-function canSendResult(){
-  return GS.mode==='timeattack'&&(GS.triage==='start'||GS.triage==='pat');
-}
-
-function getDeviceId(){
-  let id=null;
-  try{id=localStorage.getItem('triageDeviceId');}catch(e){}
-  if(!id){
-    id='dev-'+Math.random().toString(36).slice(2,10);
-    try{localStorage.setItem('triageDeviceId',id);}catch(e){}
-  }
-  return id;
-}
-
-function renderSendBox(){
-  if(!canSendResult())return '';
-  let profile={};
-  try{profile=JSON.parse(localStorage.getItem(PARTICIPANT_PROFILE_KEY)||'{}')||{};}catch(e){}
-  let pname=profile.name||'';
-  if(!pname){try{pname=localStorage.getItem(PARTICIPANT_ID_KEY)||'';}catch(e){}}
-  const opt=(arr,sel)=>arr.map(v=>`<option value="${v}"${v===sel?' selected':''}>${v}</option>`).join('');
-  return `<div class="send-box">
-    <div class="send-box-title">結果送信（訓練効果の集計用）</div>
-    <div class="send-box-attrs">
-      <label>資格<select id="send-qual">${opt(QUAL_OPTIONS,profile.qual)}</select></label>
-      <label>消防歴<select id="send-fireyears">${opt(YEARS_OPTIONS,profile.fireYears)}</select></label>
-      <label>救急歴<select id="send-emsyears">${opt(YEARS_OPTIONS,profile.emsYears)}</select></label>
-    </div>
-    <div class="send-box-row">
-      <input id="send-participant" type="text" maxlength="30" placeholder="実施者名" value="${pname.replace(/"/g,'&quot;')}">
-      <button class="btn-send" id="btn-send-result" onclick="sendResultToSheet()">結果送信</button>
-    </div>
-    <div class="send-status" id="send-status">同じ人は毎回同じ名前・資格・歴で送信してください（反復効果の分析に使用）</div>
-  </div>`;
-}
-
-function setSendStatus(msg,isError){
-  const el=document.getElementById('send-status');
-  if(el){el.textContent=msg;el.style.color=isError?'var(--red)':'';}
-}
-
-function sendResultToSheet(){
-  const s=window.currentTriageSummary;
-  if(!s)return;
-  if(!SHEET_WEBAPP_URL){
-    setSendStatus('送信先URLが未設定です。',true);
-    return;
-  }
-  const input=document.getElementById('send-participant');
-  const pid=(input?input.value.trim():'');
-  if(!pid){
-    setSendStatus('実施者名を入力してください。',true);
-    if(input)input.focus();
-    return;
-  }
-  const qualEl=document.getElementById('send-qual');
-  const fireEl=document.getElementById('send-fireyears');
-  const emsEl=document.getElementById('send-emsyears');
-  const qual=qualEl?qualEl.value:'';
-  const fireYears=fireEl?fireEl.value:'';
-  const emsYears=emsEl?emsEl.value:'';
-  if(SENT_SESSIONS.has(s.id)){
-    setSendStatus('この結果は送信済みです。',false);
-    return;
-  }
-  try{localStorage.setItem(PARTICIPANT_PROFILE_KEY,JSON.stringify({name:pid,qual:qual,fireYears:fireYears,emsYears:emsYears}));}catch(e){}
-  const btn=document.getElementById('btn-send-result');
-  if(btn)btn.disabled=true;
-  setSendStatus('送信中…',false);
-  const payload={
-    sessionId:s.id,
-    sentAt:new Date().toISOString(),
-    participant:pid,
-    qual:qual,
-    fireYears:fireYears,
-    emsYears:emsYears,
-    deviceId:getDeviceId(),
-    triage:GS.triage==='pat'?'PAT(2次)':'START(1次)',
-    mode:'タイムアタック',
-    stage:STAGES[GS.stageIdx]?STAGES[GS.stageIdx].name:'',
-    title:s.title,
-    score:s.score,
-    total:s.total,
-    correct:s.correct,
-    accuracy:s.accuracy,
-    under:s.under,
-    over:s.over,
-    underRate:s.underRate,
-    overRate:s.overRate,
-    blackRed:s.blackRed,
-    avgSec:s.avgSec,
-    maxCombo:GS.maxCombo,
-    weak:s.weak.map(w=>w.label).join(' / '),
-    records:s.records.map((r,i)=>({
-      no:i+1,
-      phase:r.phase,
-      patient:r.patient,
-      age:r.age,
-      step:r.stepLabel,
-      chosen:r.chosen?tagTxt(r.chosen):'未回答',
-      correct:tagTxt(r.correct),
-      result:r.ok?'正解':(r.chosen?'不正解':'未回答'),
-      errorType:r.errorType,
-      elapsedSec:r.elapsedSec,
-      points:r.points,
-      at:r.at
-    }))
-  };
-  // GAS(ContentService)はレスポンスにCORSヘッダを付けないため、no-corsで投げる。
-  // 重複排除はサーバ側(sessionId)に任せ、完了＝成功とみなす。
-  // text/plainのbodyはCORSセーフリストなのでプリフライトも発生しない。
-  fetch(SHEET_WEBAPP_URL,{
-    method:'POST',
-    mode:'no-cors',
-    headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body:JSON.stringify(payload)
-  })
-    .then(()=>{
-      SENT_SESSIONS.add(s.id);
-      setSendStatus('送信しました。ご協力ありがとうございます。',false);
-      if(btn)btn.textContent='送信済み';
-    })
-    .catch(err=>{
-      if(btn)btn.disabled=false;
-      console.error('結果送信エラー:',err);
-      setSendStatus('送信に失敗しました。ネット接続を確認してください。',true);
-    });
-}
-
 function renderResultActions(){
-  return renderSendBox()+`<div class="res-btns report-actions">
+  return `<div class="res-btns report-actions">
     <button class="btn-sub2" onclick="downloadResultCSV()">CSV出力</button>
     <button class="btn-sub2" onclick="printResultReport()">印刷/PDF保存</button>
     <button class="btn-home" onclick="showScreen('sc-title')">タイトルへ</button>
@@ -1320,7 +1775,9 @@ function renderResultActions(){
 
 function endGame(){
   if(GS.timerInterval)clearInterval(GS.timerInterval);
+  stopVoice();
   showScreen('sc-result');
+  if(GS.mode==='kiroku'){renderKirokuResult();return;}
 
   const summary=analyzeSession();
   const history=saveResultHistory(summary);
@@ -1353,6 +1810,59 @@ function endGame(){
   }
 
   html+=renderResultActions()+'</div>';
+  document.getElementById('result-inner').innerHTML=html;
+}
+
+// 記載訓練の結果（統合版 results.js renderKirokuResult と同一）
+function renderKirokuResult(){
+  const isPAT=GS.triage==='pat';
+  const summary=analyzeSession();
+  window.currentTriageSummary=summary;
+  // タグ選択なし（全員null）＝読み上げ→紙記載のみの回。採点対象でないため成績履歴には保存しない
+  const noSelection=GS.kirokuAnswers.every(a=>a.yourTag===null);
+  let html='';
+  if(noSelection){
+    html=`<div class="report-sheet"><h2>${isPAT?'PAT法':'START法'} 記載訓練 正解一覧</h2>
+  <div class="report-meta">${summary.title} / ${summary.date}</div>
+  <div class="kiroku-note">記入したタグと照らし合わせてください</div>
+  <table class="kiroku-tbl">
+    <thead><tr><th>#</th><th>氏名</th><th>正解タグ</th></tr></thead><tbody>`;
+    GS.kirokuAnswers.forEach((a,i)=>{
+      const p=PT[a.pid];
+      html+=`<tr>
+        <td>${i+1}</td>
+        <td style="text-align:left">${p.name}（${p.age}歳）</td>
+        <td>${chip(a.correctTag)}</td>
+      </tr>`;
+    });
+    html+=`</tbody></table>
+  ${renderResultActions()}</div>`;
+  } else {
+    const history=saveResultHistory(summary);
+    let correct=0;
+    html=`<div class="report-sheet"><h2>${isPAT?'PAT法':'START法'} 記載訓練 結果</h2>
+  <div class="report-meta">${summary.title} / ${summary.date}</div>
+  ${renderAnalysis(summary,history)}
+  <table class="kiroku-tbl">
+    <thead><tr><th>#</th><th>氏名</th><th>あなたの判定</th><th>正解</th><th>結果</th></tr></thead><tbody>`;
+    GS.kirokuAnswers.forEach((a,i)=>{
+      const p=PT[a.pid];
+      const ok=a.yourTag!==null&&a.yourTag===a.correctTag;
+      if(ok)correct++;
+      html+=`<tr>
+        <td>${i+1}</td>
+        <td style="text-align:left">${p.name}（${p.age}歳）</td>
+        <td>${chip(a.yourTag)}</td>
+        <td>${chip(a.correctTag)}</td>
+        <td class="${ok?'ok':'ng'}">${ok?'正解':a.yourTag?'不正解':'─'}</td>
+      </tr>`;
+    });
+    const answered=GS.kirokuAnswers.filter(a=>a.yourTag!==null).length;
+    const acc=answered>0?Math.round(correct/answered*100):0;
+    html+=`</tbody></table>
+  <div style="text-align:center;font-size:1.1em;font-weight:bold;margin-bottom:16px;">正答率 ${acc}%（${correct}/${answered}）</div>
+  ${renderResultActions()}</div>`;
+  }
   document.getElementById('result-inner').innerHTML=html;
 }
 
@@ -1414,20 +1924,10 @@ function installReportStyles(){
     .analysis-table th:first-child,.analysis-table td:first-child{text-align:left;}
     .report-actions{gap:8px;flex-wrap:wrap;}
     .btn-sub2{background:#ECEFF1;color:#263238;border:none;border-radius:6px;padding:12px 14px;font-weight:bold;cursor:pointer;font-size:.9em;}
-    .send-box{border:1px solid var(--border);border-radius:8px;padding:12px;margin:14px 0;background:#F1F8E9;}
-    .send-box-title{font-weight:bold;color:var(--hdr);margin-bottom:8px;}
-    .send-box-attrs{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:8px;}
-    .send-box-attrs label{display:flex;flex-direction:column;gap:4px;font-size:.8em;font-weight:bold;color:var(--ltxt);}
-    .send-box-attrs select{border:1px solid var(--border);border-radius:6px;padding:11px 8px;font-size:1em;background:#fff;color:#222;}
-    .send-box-row{display:flex;gap:8px;flex-wrap:wrap;}
-    .send-box-row input{flex:1;min-width:150px;border:1px solid var(--border);border-radius:6px;padding:12px;font-size:1em;}
-    .btn-send{background:#2E7D32;color:#fff;border:none;border-radius:6px;padding:12px 18px;font-weight:bold;cursor:pointer;}
-    .btn-send:disabled{background:#9E9E9E;cursor:default;}
-    .send-status{font-size:.78em;color:var(--ltxt);margin-top:6px;line-height:1.5;}
-    @media(min-width:480px){.send-box-attrs{grid-template-columns:repeat(3,1fr);}.analysis-grid{grid-template-columns:repeat(4,1fr);}}
+    @media(min-width:480px){.analysis-grid{grid-template-columns:repeat(4,1fr);}}
     @media print{
       body{background:#fff;}
-      #sc-title,#sc-rules-start,#sc-rules-pat,#sc-game,.report-actions,.send-box{display:none!important;}
+      #sc-title,#sc-rules-start,#sc-rules-pat,#sc-game,#tag-bar,.report-actions{display:none!important;}
       #sc-result{display:block!important;min-height:auto;}
       .result-inner{box-shadow:none!important;max-width:none!important;width:auto!important;padding:0!important;}
       .report-sheet{font-size:10.5pt;color:#111;}
