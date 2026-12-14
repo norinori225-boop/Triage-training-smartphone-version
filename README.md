@@ -1,5 +1,5 @@
 # Triage-training-smartphone-version
-トリアージゲーム　スマホ版（Ver.2.0／2026-12-14）
+トリアージ訓練アプリ　スマホ版（Ver.2.0／2026-12-14）
 
 START法（1次）・PAT法（2次）トリアージの判断訓練アプリ（駿東伊豆消防本部Ver.）。
 https://norinori225-boop.github.io/Triage-training-smartphone-version/
